@@ -223,7 +223,7 @@ const mobile=wechat || navigator.maxTouchPoints>0 || /iPhone|Android/i.test(navi
 function syncSave(){
  const sheet=$('box').classList.contains('open')
  if(!mobile){
-  $('save').href=$(sheet?'box':'tree').src
+  $('save').href='#'
   $('save').download=sheet?'December-stickers.png':'December-tree.jpg'
  }
 }
@@ -240,10 +240,13 @@ $('dismiss').onclick=dismissPreview
 preview.onclick=e=>{if(e.target===preview)dismissPreview()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!preview.hidden)dismissPreview()})
 $('save').onclick=e=>{
- if(!mobile)return
+ if(!mobile){
+  $('save').href=shareArtwork($('box').classList.contains('open'))
+  return
+ }
  e.preventDefault()
  const sheet=$('box').classList.contains('open')
- printImage.src=$(sheet?'box':'tree').src
+ printImage.src=shareArtwork(sheet)
  printImage.alt=$('box').classList.contains('open')?'平安夜贴纸':'我的圣诞海报'
  $('stage').inert=true;preview.hidden=false;$('dismiss').focus()
  $('saveHint').textContent=wechat?'长按上方图片，选择「保存图片」':'长按上方图片，选择存储图像'
@@ -723,8 +726,8 @@ function part(p,art,x,y,size,tilt=0,ax=x,ay=y-size*.7,secret=false){
  p.parts.push({art,...pos,tilt,ax,ay,secret,home:pos})
 }
 function active(p){return p.parts.filter(o=>!o.secret||opened||p.sheet)}
-function paint(p,c,revealed=opened){
- c.save();c.imageSmoothingQuality="high";c.scale(c.canvas.width/p.w,c.canvas.height/p.h)
+function paint(p,c,revealed=opened,contentHeight=c.canvas.height){
+ c.save();c.imageSmoothingQuality="high";c.scale(c.canvas.width/p.w,contentHeight/p.h)
  c.drawImage(p.base,0,0,p.w,p.h)
  for(const o of p.parts){
   if(o.secret&&!revealed&&!p.sheet)continue
@@ -746,6 +749,57 @@ function paint(p,c,revealed=opened){
  if(!p.sheet&&revealed)c.drawImage(p.caption,0,1785)
  c.restore()
 }
+// 33 modules, one bit per cell. No tracking scripts or QR network requests.
+const shareRows=[8555954559, 4385503297, 6260017245, 6246196829, 6256942429, 4368990529, 8545195391, 3776000, 4706699006, 6140375836, 3523456323, 4063750922, 5290068672, 7074210621, 3071376724, 1336204174, 4749190356, 6157155363, 3732188992, 6373315980, 7429107914, 4910672701, 2754210797, 3766385061, 4815732321, 5657656576, 1442029951, 6207160129, 1057318749, 6233028957, 1339285341, 1883058497, 2378719359]
+function drawInvitation(c,sheet,width,top,height){
+ const scale=width/1080
+ c.save()
+ c.translate(0,top)
+ c.fillStyle=sheet?'#fff9ec':'#142f28'
+ c.fillRect(0,0,width,height)
+ c.save()
+ c.scale(scale,scale)
+ c.strokeStyle=sheet?'#b98859':'#c5a471'
+ c.lineWidth=2
+ c.setLineDash([9,8])
+ c.beginPath();c.moveTo(42,14);c.lineTo(1038,14);c.stroke()
+ c.setLineDash([])
+ c.textAlign='left'
+ c.fillStyle=sheet?'#8c3436':'#edd6a5'
+ c.font='bold 23px Georgia, serif'
+ c.fillText('D E C E M B E R    /    2 4',60,83)
+ c.fillStyle=sheet?'#51211e':'#fff7e4'
+ c.font='bold 40px "Songti SC","STSong",serif'
+ c.fillText(sheet?'把相逢的片刻，缝成一冬的暖意。':'我把这一夜，挂在明年的枝头。',58,157,699)
+ c.fillStyle=sheet?'#803b35':'#edd6a5'
+ c.font='32px "PingFang SC",sans-serif'
+ c.fillText(sheet?'扫码或长按识别，做一张平安夜贴纸':'扫码或长按识别，点亮你的圣诞树',60,224,695)
+ c.restore()
+ // Whole pixels and a four-module quiet zone survive downsampling.
+ const step=Math.round(6*scale),side=41*step
+ const x=width-Math.round(45*scale)-side,y=Math.round((height-side)/2+5*scale)
+ c.fillStyle='#fff';c.fillRect(x,y,side,side)
+ c.fillStyle='#101915'
+ shareRows.forEach((row,j)=>{
+  for(let i=0;i<33;i++)if(Math.floor(row/2**i)%2)c.fillRect(x+(i+4)*step,y+(j+4)*step,step,step)
+ })
+ c.restore()
+}
+function shareArtwork(sheet){
+ const p=sheet?collection.sheet:collection.layout
+ const width=sheet&&!mobile?p.w:1080
+ const height=Math.round(width*p.h/p.w),extra=Math.round(300*width/1080)
+ const canvas=surface(width,height+extra),c=canvas.getContext('2d')
+ c.save()
+ c.beginPath();c.rect(0,0,width,height);c.clip()
+ paint(p,c,opened,height)
+ c.restore()
+ drawInvitation(c,sheet,width,height,extra)
+ const result=sheet&&!mobile?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',mobile ? .89 : .96)
+ canvas.width=canvas.height=1
+ return result
+}
+
 function encode(p,revealed){
  const width=p.sheet && mobile?1080:p.w
  const canvas=surface(width,Math.round(width*p.h/p.w))
