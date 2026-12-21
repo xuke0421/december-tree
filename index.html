@@ -1,0 +1,246 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>DECEMBER · 平安夜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#180e0c;color:#fff7dc;font:16px Georgia,'Songti SC',serif;display:grid;place-items:center;height:100dvh}
+main{width:min(100vw,56.25dvh);aspect-ratio:9/16;position:relative;overflow:clip;touch-action:none;user-select:none;container-type:inline-size;background:#401f14}
+img,canvas,#scene{position:absolute;width:100%;height:100%;inset:0}#scene{transform-origin:50% 32%;transform:scale(1.66);transition:transform 2s ease-in-out}canvas{transition:opacity .85s;cursor:crosshair}
+header,footer{position:absolute;text-align:center;width:100%;pointer-events:none;transition:opacity .5s}
+header{top:0;background:linear-gradient(#2411089c,transparent);padding:10% 0 22%;letter-spacing:.28em;font-size:4cqw}
+small{display:block;font-size:2.8cqw;margin-top:2%}
+h1{font-size:6.1cqw;font-weight:400;letter-spacing:.08em;margin:0 0 4%}p{margin:3% auto 5%;line-height:1.6}
+button,a{cursor:pointer;pointer-events:auto;color:#532319;background:#ffedc9;font:inherit;border-radius:99px;border:1px solid #ffedc980;padding:3% 5%;display:inline-block;text-decoration:none;margin:1%}
+.alt{color:inherit;background:#2b120d99}button:active{transform:scale(.97)}
+[hidden]{display:none!important}#gift{position:absolute;bottom:5%;left:37%;width:26%;height:16%;padding:0;background:none;border:none;animation:pulse 2s infinite}
+#gift span{position:absolute;bottom:0;left:-20%;width:140%;background:#561a16;color:#ffe9ba;padding:7%;border-radius:30px;font-size:3.6cqw}
+@keyframes pulse{50%{box-shadow:0 0 30px #ffda79}}
+#box{transition:transform 1s,opacity .6s;transform:translateY(100%);opacity:0}#box.open{transform:none;opacity:1}
+#tools{position:absolute;top:0;right:2%;width:94%;text-align:right;font-size:3.4cqw}#tools>*{padding:1.6% 3%}
+#dot{position:absolute;width:10%;aspect-ratio:1;border:2px solid ivory;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#make{display:block;margin:2% auto;padding:3% 10%}
+#fly{width:20%;height:auto;top:43.96%;left:40%;pointer-events:none;filter:drop-shadow(0 0 13px #ffc777)}
+#toast{position:absolute;bottom:0;width:100%;text-align:center;opacity:0;pointer-events:none;background:#240e09f5;padding:4%;font-size:4cqw}
+#gift{bottom:6%;height:15%;animation:none}#gift span{bottom:3%;left:103%;width:100%;font-size:3cqw;padding:8% 1%;animation:pulse 2s infinite}
+
+body{background:radial-gradient(ellipse at top,#472521,#160e0e 74%)}
+#maker{position:fixed;inset:0;margin:auto;width:min(100%,490px);height:100dvh;overflow:auto;text-align:center;background:#fff6e4;color:#562223;padding:20px 18px 32px;font:14px system-ui;scrollbar-width:thin}
+.mast{font:15px Georgia;letter-spacing:3px;border-bottom:1px solid #dbbaa1;padding:5px 0 19px;margin-bottom:16px}
+.mast i{color:#cc553e;font-size:22px;vertical-align:middle}
+#maker h1{font:600 22px 'Songti SC',serif;margin:8px 0}
+#maker small{font:12px Georgia;letter-spacing:2px;color:#945b3c}
+#maker p{font-size:12px;margin:7px 0 12px;color:#805844}
+#maker button{font-size:13px;padding:9px 14px;background:transparent;border:1px solid #d6b89e;color:inherit;margin:3px}
+#maker button.primary,#maker button.selected,#maker #words button:not(.alt){background:#722332;color:#fff7de;border-color:#722332}
+#maker #close{position:absolute;right:12px;top:12px;border:none;font-size:22px}
+#slots{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px auto}
+#maker #slots button{aspect-ratio:1;margin:0;border-radius:9px;padding:2px;overflow:hidden;background:#ecdcc5;border:2px dashed #cfb497}
+#maker #slots button.active{border:2px solid #90273b;background:#492720}
+#slots canvas,#shapes canvas{position:static;width:100%;height:auto;display:block;cursor:pointer}
+#mat{background:radial-gradient(#5c3934,#321a1a);border-radius:16px;position:relative;margin:6px auto;overflow:hidden}
+#work{position:static;width:min(64vw,28dvh,285px);height:auto;touch-action:none;display:block;margin:auto;cursor:grab}
+#maker #mat button{position:absolute;bottom:6px;color:white;padding:5px 8px;font-size:11px;background:#321a1aba}
+#remove{right:6px}#fit{left:6px}
+.zoom{display:flex;gap:12px;justify-content:center;margin-top:8px;align-items:center}
+#scale{width:65%;accent-color:#87283b}
+#shapes,#colors{display:flex;justify-content:center;margin:8px auto}
+#maker #shapes button{border-radius:10px;width:15%;padding:6px 3px;font-size:11px;margin:2px}
+#shapes canvas{max-width:32px;margin:0 auto 3px}
+#maker #colors button{width:28px;height:28px;padding:0;border:1px solid #0001;margin:6px}
+#colors .selected{outline:1.5px solid #682730;outline-offset:3px}
+#words{margin:20px auto 36px}#maker #words button{width:27%;padding:12px 0;margin:5px}
+#year{padding-top:10vh}
+button:disabled{opacity:.45}
+#box{object-fit:contain;background:#281513}
+#gift span{font-size:3.3cqw;width:111%}
+@font-face{font-family:PatchCN;src:url('patch-cn.ttf') format('truetype');font-display:swap}
+:root{
+ --hand:PatchCN,'PingFang SC',sans-serif;
+
+}
+body,#mat,.mast{background:repeating-linear-gradient(90deg,#eecc8f12 0 2px,transparent 2px 38px,#09181130 38px 51px,transparent 51px 78px),repeating-linear-gradient(#eecc8f12 0 2px,transparent 2px 38px,#09181130 38px 51px,transparent 51px 78px),url('wool.png') center/340px #294737;background-blend-mode:normal,normal,soft-light}
+body{font-family:var(--hand)}
+main{box-shadow:0 0 65px #090c09a8}
+header img,.mast img{display:block;position:static;height:auto;filter:drop-shadow(0 4px 3px #160c0573);margin:auto}
+header img{width:86%;transform:rotate(-4deg)}
+header small{font:14px var(--hand);letter-spacing:.2em;text-shadow:0 2px 4px #170803;margin:2% 0}
+button,a,#gift span{border-radius:7px}
+#make,#maker button.primary,#save,#gift span,#maker #words button:not(.alt){
+ background:url('wool.png') center/260px #932d32;background-blend-mode:soft-light;
+ color:#fff3d6;border:1px solid #572121;outline:1px dashed #ffd9abbd;outline-offset:-5px;box-shadow:0 3px 7px #37130c44
+}
+#make{font-size:4.9cqw;letter-spacing:.12em;width:66%;padding:3.4%;margin-bottom:3%;transform:rotate(-1deg)}
+#tools .alt{background:#fff1d6;color:#293f34;outline:1px dashed #907350a6;outline-offset:-4px}
+#tools{font-size:3.7cqw;top:1%}
+#tools>*{padding:2% 3.6%}
+#maker{padding-top:0;background:url('wool.png') center/420px #fff4df;background-blend-mode:soft-light;font-family:var(--hand)}
+.mast{margin:0 -18px 12px;padding:3px 0;position:relative;border:0}
+.mast:after{content:'';position:absolute;bottom:4px;width:100%;left:0;border-bottom:1px dashed #f4dfac9c}
+.mast img{width:min(48%,214px);transform:rotate(-2deg)}
+#maker #close{color:#fff4df;top:6px;right:6px}
+#maker h1{font:clamp(21px,5.8vw,26px) var(--hand);letter-spacing:.04em}
+#maker p,#maker button{font:15px/1.35 var(--hand)}
+#maker small{font:13px var(--hand);color:#925534}
+#maker #shapes button{font:13px var(--hand);border-radius:6px}
+#maker #colors button{border-radius:50%}
+#maker #mat button{font:13px var(--hand)}
+#maker #slots button{font-size:18px}
+#maker #words button{font-size:18px}
+#maker #add{background:#274234;color:#fff2da;outline:1px dashed #ffeccba3;outline-offset:-5px}
+
+#maker #err:empty{display:none}
+#gift span{font-size:3.45cqw;padding:10% 2%}
+#year{padding-top:6vh}
+@media(max-height:760px){#work{width:23dvh}.mast img{width:40%}#maker p{font-size:13px}#maker button{padding:8px 10px}}
+header img{width:82%}
+.yearPatch{display:block;width:34%;aspect-ratio:1254/423;background:transparent url('actions.png') center 9.4%/100% auto no-repeat;margin:auto;transform:rotate(2deg);filter:drop-shadow(0 3px 2px #1c0d08a8)}
+footer #make{background:transparent url('plush.png') 50% 7.1%/100% auto no-repeat;border:0;outline:none;box-shadow:none;width:63%;aspect-ratio:1122/392;margin:0 auto 5%;padding:0;font-size:0;color:transparent;filter:drop-shadow(0 4px 4px #150500aa)}
+#words button{position:relative}
+#words button[data-order]::before{content:attr(data-order);position:absolute;left:7px;top:4px;font-size:10px;color:#ffdd94}
+#maker #year p{line-height:1.65}
+footer #make:focus-visible{outline:2px solid ivory}
+#maker,#maker button,#maker h1,#maker p,#maker small,button,a{font-family:var(--hand);font-weight:400}
+#fly{width:20%;left:40%;top:43.33%;filter:drop-shadow(0 4px 4px #49231666)}
+body,body *{font-family:var(--hand)!important;font-synthesis:none}
+@font-face{font-family:PatchCN;src:url('ice-thin.ttf') format('truetype');font-weight:100;font-display:swap}
+header{padding:8% 0 18%;background:linear-gradient(#17180ded,transparent)}
+footer{bottom:0;padding:21% 3% 6%;background:linear-gradient(transparent,#281607a3 57%,#180e07f5)}
+footer #make{margin-bottom:8%}
+#fine{opacity:.75;font:100 clamp(10px,calc(3.65cqw - 2px),14px)/1.35 var(--hand);letter-spacing:.035em;margin:0;color:#fff7e8;text-shadow:0 1px 3px #160900}
+#wave{display:block;width:17%;margin:0 auto 9%;filter:drop-shadow(0 2px 4px #001733);overflow:visible}
+#wave .palm{transform-origin:40px 62px;animation:wave 2.6s ease-in-out infinite}
+@keyframes wave{0%,70%,100%{transform:rotate(-6deg)}20%,55%{transform:rotate(8deg)}37%{transform:rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){#wave .palm{animation:none}}
+#layout{z-index:2;cursor:grab;touch-action:none}
+#layout:active{cursor:grabbing}
+#gift,#tools{z-index:3}
+#gift{left:34%;bottom:7.35%;width:32%;height:6%}
+#gift span{inset:0;width:100%;padding:0;display:grid;place-items:center;animation:none}
+#tools{width:100%;right:0;text-align:center;display:flex;justify-content:center;gap:1.1cqw;font-size:3.25cqw}
+#tools>*{margin:0;padding:2.5cqw 3cqw}
+#adjust{position:absolute;z-index:4;bottom:2%;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-evenly;width:90%;padding:1.5cqw;background:#24170ff5;border-radius:12px;box-shadow:0 4px 12px #0005;font-size:3.6cqw}
+#adjust.above{bottom:auto;top:10%}
+#adjust button{padding:2.4cqw 3.4cqw;margin:0}
+#adjust output{min-width:13cqw;text-align:center}
+#adjust #finish{color:#fff6de;background:#942d35}
+#adjust #smaller,#adjust #larger{font-size:5cqw;line-height:1}
+</style>
+<main id="stage">
+<div id="scene"><img id="tree" alt="照片圣诞树"></div>
+<canvas width="720" height="1280" id="fog"></canvas>
+<header><img src="patch.png" alt="Merry Christmas"><span class="yearPatch" role="img" aria-label="2026"></span></header>
+<footer>
+<button id="make">制作圣诞树</button>
+<svg id="wave" role="img" aria-label="挥手开始制作" viewBox="0 0 80 80" fill="none" stroke="#fff9ee" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
+<path d="M9 32Q7 18 19 11M15 31Q14 22 21 17M66 50Q73 41 70 33M72 55Q81 43 76 29"/>
+<g transform="translate(40 38) scale(.74) translate(-40 -38)"><g class="palm" stroke-width="3.6"><path fill="#e7f5ff21" d="M27 60 14 42C11 36 17 33 21 37L29 45 22 20C20 13 28 12 30 18L36 35 32 12C31 5 39 4 40 11L44 33 43 13C43 6 51 7 51 14L52 35 54 22C55 16 62 17 62 23L61 45Q61 63 48 67Q36 71 27 60Z"/><path d="M29 45Q38 44 41 52"/></g></g>
+</svg>
+<p id="fine">若未开启摄像头，可直接用手指擦开雾气。</p></footer>
+<div id="dot" hidden></div>
+<canvas hidden id="layout" aria-label="点选挂饰，拖动或双指缩放"></canvas>
+<button hidden id="gift"><span>拆开隐藏款 ✧</span></button>
+<img id="fly" hidden><div id="toast"></div><img id="box" alt="平安夜贴纸页">
+<div hidden id="adjust"><button id="smaller" aria-label="缩小">−</button><output id="amount"></output><button id="larger" aria-label="放大">＋</button><button id="restore">复位</button><button id="finish">完成</button></div>
+<div id="tools" hidden><button id="mix" class="alt">自由排布</button><button id="tidy" class="alt" title="恢复本页初始排布">还原</button><button id="change" class="alt">编辑</button><button id="again" class="alt">重玩</button><button id="back" class="alt" hidden>看树</button><a id="save">保存海报</a></div>
+<video muted playsinline hidden></video>
+</main><section id="maker" hidden>
+<div class="mast"><img src="tag.png" alt="December"></div>
+<button id="close" aria-label="返回橱窗">×</button>
+<section id="desk">
+<small>01　/　02</small><h1>选取你的回忆</h1>
+<p id="tip">挑 3–6 张照片。你的照片只留在这台设备上。</p>
+<input type="file" multiple accept="image/*" id="files" hidden>
+<div id="slots"></div>
+<button id="add">＋ 从相册挑选</button>
+<p id="err" role="status"></p>
+<div id="cut" hidden>
+<div id="mat"><canvas id="work" width="600" height="600"></canvas>
+<button id="remove">移除</button><button id="fit">复位</button></div>
+<div class="zoom">− <input id="scale" type="range" min="1" max="4" step=".01" aria-label="缩放照片"> ＋</div>
+<p>拖动照片调整位置，也可以双指缩放</p>
+<div id="shapes"></div><div id="colors"></div>
+</div>
+<button id="auto" hidden>✦ 帮我搭配</button><button id="next" class="primary">选今晚的心情 →</button>
+</section>
+<section id="year" hidden>
+<small>02　/　02</small><h1>今晚，你想记住什么？</h1>
+<p>选 1–3 个词。第一个决定橱窗、树形和主挂饰，<br>其余搭配灯光和小吊饰。</p>
+<div id="words"></div>
+<button id="prev">返回装饰</button><button id="go" class="primary">点亮圣诞树</button>
+</section>
+</section>
+<script>
+const $=id=>document.getElementById(id),fog=$('fog'),ctx=fog.getContext('2d'),foot=document.querySelector('footer'),head=document.querySelector('header'),video=document.querySelector('video'),frost=new Image()
+let travel=0,ready=false,done=false,last=null,drag=false,run=0,stream,model,prev=0,filled=new Set()
+function reset(){
+ const initial=!ready;
+ rewind()
+ $('make').hidden=!!collection
+ $('wave').setAttribute('aria-label',collection?'挥手擦雾':'挥手开始制作')
+ if(!initial)stop();ready=true;done=false;last=null;travel=0;filled.clear();ctx.globalCompositeOperation='source-over';ctx.drawImage(frost,0,0,720,1280);fog.style.opacity=1
+ $('scene').style.transform='';$('box').className='';$('gift').hidden=$('tools').hidden=true
+ head.style.opacity=1;foot.hidden=false;if(!initial)resumeCamera()
+}
+frost.onload=()=>{if(!ready)ctx.drawImage(frost,0,0,720,1280)};frost.src='01-frost.png'
+function rub(x,y){
+ if(done||!$('maker').hidden)return
+ if(!collection){$('make').click();return}
+ if(!ready)return
+ foot.hidden=true;head.style.opacity=0
+ let [a,b]=last||[x,y],steps=Math.ceil(Math.hypot(x-a,y-b)/24)||1
+ ctx.globalCompositeOperation='destination-out'
+ for(let i=1;i<=steps;i++){
+ let u=a+(x-a)*i/steps,v=b+(y-b)*i/steps,r=125+Math.sin(u*.04+v*.03)*8,g=ctx.createRadialGradient(u,v,0,u,v,r)
+ g.addColorStop(0,'black');g.addColorStop(.75,'black');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(u-r,v-r,r*2,r*2)
+ for(let j=0;j<32;j++)for(let k=0;k<18;k++)if((k*40+20-u)**2+(j*40+20-v)**2<11500)filled.add(j*18+k)
+ }
+ travel+=Math.min(120,Math.abs(x-a)>9?Math.abs(x-a):0);last=[x,y]
+ if(filled.size>135)$('scene').style.transform='scale(1.28)'
+ if(filled.size>305 || (filled.size>72 && travel>2000)){
+ done=true;stop();fog.style.opacity=0;$('scene').style.transform='scale(1)';setTimeout(()=>{if(done)show(false)},1700)
+ }}
+function point(e){let b=fog.getBoundingClientRect();rub((e.clientX-b.left)*720/b.width,(e.clientY-b.top)*1280/b.height)}
+fog.onpointerdown=e=>{if(done)return;if(!collection){$('make').click();return}stop();drag=true;fog.setPointerCapture(e.pointerId);point(e)}
+fog.onpointermove=e=>{if(drag)point(e)}
+fog.onlostpointercapture=()=>{drag=false;last=null}
+function show(open){
+ setPage(open?collection.sheet:collection.layout)
+ $('again').hidden=open
+ $('tools').hidden=false;$('back').hidden=!open;$('gift').hidden=open;$('box').classList.toggle('open',open)
+ $('save').textContent=open?'保存贴纸':'保存海报';$('save').href=$(open?'box':'tree').src;$('save').download=open?'December-stickers.png':'December-tree.jpg'
+}
+$('again').onclick=reset;$('back').onclick=()=>show(false)
+function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('dot').hidden=true;last=null}
+let denied=false
+function resumeCamera(){
+ if(!done && !filled.size && !stream && $('maker').hidden && !document.hidden)startCamera()
+}
+async function startCamera(){
+ if(denied||location.protocol==='file:'||!navigator.mediaDevices?.getUserMedia){
+  return
+ }
+ const token=++run
+ 
+ function fail(){if(token!==run)return;denied=true;stop();if(!filled.size)foot.hidden=false;}
+ try{
+ let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640},audio:false})
+ if(token!==run){s.getTracks().forEach(t=>t.stop());return}
+ stream=s;s.getVideoTracks()[0].onended=fail;video.srcObject=s;await video.play();if(token!==run)return
+ 
+ if(!model){let {HandLandmarker,FilesetResolver}=await import('./vision_bundle.mjs')
+ model=await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('.'),{baseOptions:{modelAssetPath:'./hand.task'},runningMode:'VIDEO',numHands:1})}
+ if(token!==run)return
+ 
+ let anchor=null
+ function frame(t){
+ if(token!==run)return
+ try{if(t-prev>65&&video.readyState>=2){prev=t;let p=model.detectForVideo(video,t).landmarks[0]?.[9]
+ $('dot').hidden=!p
+ if(p){let x=Math.max(0,Math.min(1,(.85-p.x)/.7)),y=Math.max(0,Math.min(1,(p.y-.15)/.7))
+ Object.assign($('dot').style,{left:x*100+'%',top:y*100+'%'});if(ready){
+ if(anchor===null)anchor=x
+ if(filled.size||Math.abs(x-anchor)>.12)rub(x*720,y*1280)
+ }}else{last=null;anchor=null}}
+ requestAnimationFrame(frame)}catch{fail()}}
+ requestAnimationFrame(frame)
+ }catch{fail()}}
+window.onpagehide=stop;document.onvisibilitychange=()=>{if(document.hidden)stop();else resumeCamera()}
+startCamera()
+</script><script src="maker.js"></script></html>
