@@ -751,7 +751,32 @@ function paint(p,c,revealed=opened,contentHeight=c.canvas.height){
 }
 // 33 modules, one bit per cell. No tracking scripts or QR network requests.
 const shareRows=[8555954559, 4385503297, 6260017245, 6246196829, 6256942429, 4368990529, 8545195391, 3776000, 4706699006, 6140375836, 3523456323, 4063750922, 5290068672, 7074210621, 3071376724, 1336204174, 4749190356, 6157155363, 3732188992, 6373315980, 7429107914, 4910672701, 2754210797, 3766385061, 4815732321, 5657656576, 1442029951, 6207160129, 1057318749, 6233028957, 1339285341, 1883058497, 2378719359]
-function drawInvitation(c,sheet,width,top,height){
+// One complete line for a single mood. For combinations, follow the
+// selection order with a scene, an optional detail and a closing thought.
+const verses={
+ 陪伴:['两个人的脚印，把雪地缝成一条围巾。','并肩看雪','衣袖相挨','有你便是归途'],
+ 重逢:['隔了几个冬天，你还坐在我左边。','故人叩门','旧曲重听','一别多年如昨'],
+ 浪漫:['你说月色真好，却一直望着我。','月吻窗沿','玫瑰含雪','心跳漏了一拍'],
+ 幸运:['万家灯火里，偏巧你也在等我。','恰逢初雪','喜鹊衔星','好事不请自来'],
+ 自由:['雪替我擦去脚印，好让我随处出发。','风吹衣角','飞鸟离枝','何处都可停留'],
+ 成长:['去年踮脚许的愿，今年伸手就够到。','小树拔节','新枝探窗','我又长高一寸'],
+ 勇敢:['风雪还没停，我已敲响那扇门。','迎风出门','脚印向前','我敢再走一步'],
+ 希望:['我在冬夜种下一盏灯，等春天发芽。','长夜将尽','微光破云','明天已有了光'],
+ 平静:['把钟拨慢一格，听雪落满松针。','炉火正温','四下无声','心也慢慢静了'],
+ 忙碌:['把一整年的匆忙，挂回衣帽架上。','钟声催我','行色匆匆','借我片刻闲暇'],
+ 疲惫:['今夜不必发光，做被照亮的人吧。','倦意上肩','睡眼朦胧','今夜只管好眠'],
+ 释怀:['雪化的时候，屋檐也轻轻叹了口气。','旧雪消融','掌心松开','往事轻轻落地']
+}
+function moodVerse(tags){
+ const [first,second,third]=tags
+ if(!second)return verses[first][0]
+ const parts=[verses[first][1]]
+ if(third)parts.push(verses[second][2])
+ parts.push(verses[third||second][3])
+ return parts.join('，')+'。'
+}
+
+function drawInvitation(c,sheet,width,top,height,verse){
  const scale=width/1080
  c.save()
  c.translate(0,top)
@@ -769,8 +794,11 @@ function drawInvitation(c,sheet,width,top,height){
  c.font='bold 23px Georgia, serif'
  c.fillText('D E C E M B E R    /    2 4',60,83)
  c.fillStyle=sheet?'#51211e':'#fff7e4'
- c.font='bold 40px "Songti SC","STSong",serif'
- c.fillText(sheet?'把相逢的片刻，缝成一冬的暖意。':'我把这一夜，挂在明年的枝头。',58,157,699)
+ const font=size=>'bold '+size+'px "Songti SC","STSong",serif'
+ c.font=font(40)
+ const lineWidth=c.measureText(verse).width
+ if(lineWidth>699)c.font=font(Math.floor(40*699/lineWidth))
+ c.fillText(verse,58,157,699)
  c.fillStyle=sheet?'#803b35':'#edd6a5'
  c.font='32px "PingFang SC",sans-serif'
  c.fillText(sheet?'扫码或长按识别，做一张平安夜贴纸':'扫码或长按识别，点亮你的圣诞树',60,224,695)
@@ -794,7 +822,7 @@ function shareArtwork(sheet){
  c.beginPath();c.rect(0,0,width,height);c.clip()
  paint(p,c,opened,height)
  c.restore()
- drawInvitation(c,sheet,width,height,extra)
+ drawInvitation(c,sheet,width,height,extra,collection.verse)
  const result=sheet&&!mobile?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',mobile ? .89 : .96)
  canvas.width=canvas.height=1
  return result
@@ -926,7 +954,7 @@ async function compose(items,tags){
  cap.fillStyle='#170805b3';cap.fillRect(0,0,1080,135)
  label(cap,title+'   ✦   '+tags.join(' · '),540,51,32);label(cap,note,540,105,34)
  const sheet=stickers(arts,secret,id,tags)
- collection={layout,sheet,before:encode(layout,false),after:encode(layout,true),box:encode(sheet,true),secret:secret.toDataURL(),name,id}
+ collection={layout,sheet,verse:moodVerse(tags),before:encode(layout,false),after:encode(layout,true),box:encode(sheet,true),secret:secret.toDataURL(),name,id}
  $('box').src=collection.box;reset()
 }
 function rewind(){
