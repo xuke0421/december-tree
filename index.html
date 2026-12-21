@@ -139,14 +139,14 @@ footer #make{margin-bottom:8%}
 <path d="M9 32Q7 18 19 11M15 31Q14 22 21 17M66 50Q73 41 70 33M72 55Q81 43 76 29"/>
 <g transform="translate(40 38) scale(.74) translate(-40 -38)"><g class="palm" stroke-width="3.6"><path fill="#e7f5ff21" d="M27 60 14 42C11 36 17 33 21 37L29 45 22 20C20 13 28 12 30 18L36 35 32 12C31 5 39 4 40 11L44 33 43 13C43 6 51 7 51 14L52 35 54 22C55 16 62 17 62 23L61 45Q61 63 48 67Q36 71 27 60Z"/><path d="M29 45Q38 44 41 52"/></g></g>
 </svg>
-<p id="fine">轻点手掌开启挥手，也可以直接触屏。</p></footer>
+<p id="fine">正在开启摄像头，也可直接触屏。</p></footer>
 <div id="dot" hidden></div>
 <canvas hidden id="layout" aria-label="点选挂饰，拖动或双指缩放"></canvas>
 <button hidden id="gift"><span>拆开隐藏款 ✧</span></button>
 <img id="fly" hidden><div id="toast"></div><img id="box" alt="平安夜贴纸页">
 <div hidden id="adjust"><button id="smaller" aria-label="缩小">−</button><output id="amount"></output><button id="larger" aria-label="放大">＋</button><button id="restore">复位</button><button id="finish">完成</button></div>
 <div id="tools" hidden><button id="mix" class="alt">自由排布</button><button id="tidy" class="alt" title="恢复本页初始排布">还原</button><button id="change" class="alt">编辑</button><button id="again" class="alt">重玩</button><button id="back" class="alt" hidden>看树</button><a id="save">保存海报</a></div>
-<video muted playsinline hidden></video>
+<video autoplay muted playsinline webkit-playsinline aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:.01;pointer-events:none"></video>
 </main><section id="maker" hidden>
 <div class="mast"><img id="brand" data-src="tag.webp" alt="December"></div>
 <button id="close" aria-label="返回橱窗">×</button>
@@ -268,51 +268,100 @@ $('save').onclick=e=>{
  }
 }
 $('again').onclick=reset;$('back').onclick=()=>show(false)
-function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('dot').hidden=true;last=null}
-let denied=false,cameraEnabled=false
+function stop(){
+ run++;starting=false
+ if(stream)for(const track of stream.getTracks()){track.onended=null;track.stop()}
+ stream=null;video.srcObject=null;$('dot').hidden=true;last=null
+}
+let denied=false,starting=false,loadingModel
+function cameraHint(text){
+ if($('fine').textContent!==text)$('fine').textContent=text
+}
 function resumeCamera(){
- if(cameraEnabled && !done && !filled.size && !stream && $('maker').hidden && !document.hidden)startCamera()
+ if(!denied&&!starting&&!done&&!filled.size&&!stream&&!drag&&$('maker').hidden&&!document.hidden)startCamera()
+}
+async function loadHands(){
+ const {HandLandmarker,FilesetResolver}=await import('./vision_bundle.mjs')
+ const files=await FilesetResolver.forVisionTasks('.')
+ return HandLandmarker.createFromOptions(files,{
+  baseOptions:{modelAssetPath:'./hand.task'},runningMode:'VIDEO',numHands:1
+ })
 }
 async function startCamera(){
- if(denied||location.protocol==='file:'||!navigator.mediaDevices?.getUserMedia){
-  $('fine').textContent='挥手暂不可用，请直接触屏。' 
+ if(!navigator.mediaDevices?.getUserMedia||location.protocol==='file:'){
+  cameraHint('当前环境无法使用摄像头，请直接触屏。')
   return
  }
  const token=++run
- 
- function fail(){if(token!==run)return;denied=true;stop();$('fine').textContent='挥手暂不可用，请直接触屏。';if(!filled.size)foot.hidden=false;}
+ starting=true
+ cameraHint('请允许使用前置摄像头，也可直接触屏。')
+ function fail(message){
+  if(token!==run)return
+  denied=true;stop();cameraHint(message)
+  if(!filled.size)foot.hidden=false
+ }
  try{
- let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640},audio:false})
- if(token!==run){s.getTracks().forEach(t=>t.stop());return}
- stream=s;s.getVideoTracks()[0].onended=fail;video.srcObject=s;await video.play();if(token!==run)return
- 
- if(!model){let {HandLandmarker,FilesetResolver}=await import('./vision_bundle.mjs')
- model=await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('.'),{baseOptions:{modelAssetPath:'./hand.task'},runningMode:'VIDEO',numHands:1})}
- if(token!==run)return
- 
- $('fine').textContent='挥挥手，或直接触屏。'
- let anchor=null
- function frame(t){
- if(token!==run)return
- try{if(t-prev>65&&video.readyState>=2){prev=t;let p=model.detectForVideo(video,t).landmarks[0]?.[9]
- $('dot').hidden=!p
- if(p){let x=Math.max(0,Math.min(1,(.85-p.x)/.7)),y=Math.max(0,Math.min(1,(p.y-.15)/.7))
- Object.assign($('dot').style,{left:x*100+'%',top:y*100+'%'});if(ready){
- if(anchor===null)anchor=x
- if(filled.size||Math.abs(x-anchor)>.12)rub(x*720,y*1280)
- }}else{last=null;anchor=null}}
- requestAnimationFrame(frame)}catch{fail()}}
- requestAnimationFrame(frame)
- }catch{fail()}}
-window.onpagehide=stop;document.onvisibilitychange=()=>{if(document.hidden)stop();else resumeCamera()}
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},frameRate:{ideal:24}},audio:false})
+  if(token!==run){s.getTracks().forEach(t=>t.stop());return}
+  stream=s
+  s.getVideoTracks()[0].onended=()=>fail('摄像头已中断，轻点手掌重试。')
+  video.muted=true;video.srcObject=s
+  cameraHint('摄像头已开启，正在准备挥手识别…')
+  await video.play()
+  if(token!==run)return
+  if(!model){
+   // Reuse a pending load when returning from photo selection.
+   if(!loadingModel)loadingModel=loadHands().catch(error=>{loadingModel=null;throw error})
+   model=await loadingModel
+  }
+  if(token!==run)return
+  starting=false
+  let anchor=null,seenAt=0,frameTime=-1,lastFrame=performance.now()
+  const prompt=collection?'左右挥手擦开雾气，或用手指擦拭。':'请把手掌放在镜头前，左右挥手。'
+  cameraHint(prompt)
+  function frame(t){
+   if(token!==run)return
+   if(t-lastFrame>8000){fail('摄像头画面暂停，轻点手掌重试。');return}
+   if(t-prev>65&&video.readyState>=2&&video.videoWidth&&video.currentTime!==frameTime){
+    prev=t;frameTime=video.currentTime;lastFrame=t
+    try{
+     const p=model.detectForVideo(video,t).landmarks[0]?.[9]
+     if(p){
+      const x=Math.max(0,Math.min(1,(.85-p.x)/.7)),y=Math.max(0,Math.min(1,(p.y-.15)/.7))
+      $('dot').hidden=false
+      Object.assign($('dot').style,{left:x*100+'%',top:y*100+'%'})
+      cameraHint('看到你的手了，左右挥一挥。')
+      if(anchor===null||t-seenAt>350)anchor=x
+      seenAt=t
+      if(ready&&(filled.size||Math.abs(x-anchor)>.12))rub(x*720,y*1280)
+     }else if(t-seenAt>350){
+      $('dot').hidden=true;last=null;anchor=null;cameraHint(prompt)
+     }
+    }catch(error){
+     console.warn('Hand tracking stopped',error)
+     model?.close?.();model=null;loadingModel=null
+     fail('识别中断，轻点手掌重试或直接触屏。');return
+    }
+   }
+   if(token===run)requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+ }catch(error){
+  if(token!==run)return
+  console.warn('Camera startup',error)
+  fail(stream?'挥手识别未就绪，轻点手掌重试。':'摄像头未开启，轻点手掌重试或直接触屏。')
+ }
+}
+window.onpagehide=stop
+window.onpageshow=resumeCamera
+document.onvisibilitychange=()=>{if(document.hidden)stop();else resumeCamera()}
 function enableWave(){
- if(stream)return
- cameraEnabled=true;denied=false
- $('fine').textContent='正在开启挥手，也可以直接触屏。'
- resumeCamera()
+ if(stream||starting)return
+ denied=false;resumeCamera()
 }
 $('wave').onclick=enableWave
 $('wave').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enableWave()}}
+resumeCamera()
 </script><script>const photos=[], words=new Set(), surface=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
 const displays=['display0.webp','display1.webp','display2.webp','display3.webp','display4.webp','display5.webp']
 const scenes={
